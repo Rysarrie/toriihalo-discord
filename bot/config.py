@@ -80,6 +80,9 @@ class Settings(BaseSettings):
     private_report_channel_id: int | None = Field(default=None, validation_alias="PRIVATE_REPORT_CHANNEL_ID")
     report_staff_role_id: int | None = Field(default=None, validation_alias="REPORT_STAFF_ROLE_ID")
 
+    ticket_staff_role_id: int | None = Field(default=None, validation_alias="TICKET_STAFF_ROLE_ID")
+    ticket_transcript_channel_id: int | None = Field(default=None, validation_alias="TICKET_TRANSCRIPT_CHANNEL_ID")
+
     economy_daily_min: int = Field(default=120, validation_alias="ECONOMY_DAILY_MIN")
     economy_daily_max: int = Field(default=260, validation_alias="ECONOMY_DAILY_MAX")
     economy_work_min: int = Field(default=30, validation_alias="ECONOMY_WORK_MIN")

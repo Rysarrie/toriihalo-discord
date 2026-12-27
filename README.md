@@ -143,3 +143,10 @@ necesita Manage Threads; los miembros, View Channel y Send Messages in Threads.
 `/reportsetup [staff_role]` (solo administradores) crea lo que falte (foros, tags,
 canal privado, rol) y ajusta permisos, con vista previa y confirmacion. No borra
 nada. Al terminar muestra las lineas para `.env`.
+
+## Tickets
+
+`/ticketsetup <staff_role>` (administradores) crea `#support-tickets` y
+`#support-transcripts`. Cada ticket es un hilo privado con botones de claim y
+close. Al cerrar se sube un transcript HTML y el hilo queda archivado y bloqueado
+(no se borra). El bot no guarda nada.

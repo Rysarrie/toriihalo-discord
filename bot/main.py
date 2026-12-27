@@ -27,6 +27,7 @@ EXTENSIONS = (
     "bot.cogs.manual_output",
     "bot.cogs.reports",
     "bot.cogs.report_setup",
+    "bot.cogs.tickets",
 )
 
 
