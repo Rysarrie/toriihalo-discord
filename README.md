@@ -139,3 +139,7 @@ en ese canal de texto. El bot necesita ahi View Channel, Create Private Threads 
 Send Messages in Threads (y Manage Threads para borrar un hilo si falla). El staff
 necesita Manage Threads; los miembros, View Channel y Send Messages in Threads.
 `REPORT_STAFF_ROLE_ID` (opcional) menciona ese rol en cada reporte privado.
+
+`/reportsetup [staff_role]` (solo administradores) crea lo que falte (foros, tags,
+canal privado, rol) y ajusta permisos, con vista previa y confirmacion. No borra
+nada. Al terminar muestra las lineas para `.env`.

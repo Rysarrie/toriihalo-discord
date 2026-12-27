@@ -26,6 +26,7 @@ EXTENSIONS = (
     "bot.cogs.owner_ping",
     "bot.cogs.manual_output",
     "bot.cogs.reports",
+    "bot.cogs.report_setup",
 )
 
 
