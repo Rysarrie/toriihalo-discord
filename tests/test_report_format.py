@@ -1,4 +1,4 @@
-from bot.report_format import FORMS, MESSAGE_LIMIT, TITLE, build_post
+from bot.report_format import FORMS, MESSAGE_LIMIT, TITLE, build_post, private_title
 
 
 def test_forms_fit_discord_limits():
@@ -21,3 +21,9 @@ def test_empty_optional_answers_are_skipped():
     post = build_post("bug", 1, ["Crash", "  ", "2026.1", "PC"])
     assert "How can we make it happen?" not in post
     assert "**What happened?**\nCrash" in post
+
+
+def test_private_title_carries_the_tag():
+    assert private_title(" No sound ", "Audio") == "[Audio] No sound"
+    assert private_title("", None) == "Untitled"
+    assert len(private_title("x" * 100, "Audio")) == 100

@@ -133,3 +133,9 @@ el cooldown vive en memoria.
 El bot necesita en ambos foros: View Channel, Create Posts y Send Messages in
 Posts. Para bloquear a alguien, denegarle Send Messages in Posts en el foro.
 El texto publicado por el bot no pasa por AutoMod.
+
+Con `PRIVATE_REPORT_CHANNEL_ID` se puede elegir reporte privado: un hilo privado
+en ese canal de texto. El bot necesita ahi View Channel, Create Private Threads y
+Send Messages in Threads (y Manage Threads para borrar un hilo si falla). El staff
+necesita Manage Threads; los miembros, View Channel y Send Messages in Threads.
+`REPORT_STAFF_ROLE_ID` (opcional) menciona ese rol en cada reporte privado.

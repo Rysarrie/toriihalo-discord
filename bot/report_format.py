@@ -38,6 +38,12 @@ FORMS: dict[str, tuple[Field, ...]] = {
 }
 
 
+def private_title(title: str, tag_name: str | None) -> str:
+    """Threads have no forum tags, so the tag goes in the name."""
+    name = title.strip() or "Untitled"
+    return (f"[{tag_name}] {name}" if tag_name else name)[:100]
+
+
 def build_post(kind: str, reporter_id: int, answers: list[str]) -> str:
     """Build the first message of the forum post. Empty answers are skipped."""
     parts = [f"-# Submitted by <@{reporter_id}>"]
