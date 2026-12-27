@@ -6,6 +6,7 @@ opener, the claim is a line in the first message, and Discord holds the files.
 from __future__ import annotations
 
 import asyncio
+import base64
 import io
 import logging
 import re
@@ -14,13 +15,16 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from bot.transcript import Entry, render
+from bot.transcript import Embed, Entry, File, Names, render
 
 
 logger = logging.getLogger(__name__)
 CLAIM_RE = re.compile(r"\n-# Claimed by <@\d+>")
 DESK_NAME = "support-tickets"
 LOG_NAME = "support-transcripts"
+# Small images go inside the HTML so they survive link expiry. Caps keep memory low.
+IMAGE_LIMIT = 1_000_000
+IMAGES_TOTAL = 5_000_000
 
 
 class TicketModal(discord.ui.Modal, title="New ticket"):
@@ -167,9 +171,9 @@ class TicketsCog(commands.Cog):
         self._closing.add(thread.id)
         try:
             await interaction.response.defer(ephemeral=True, thinking=True)
-            entries = [self._entry(m) async for m in thread.history(limit=None, oldest_first=True)]
+            entries, names = await self._collect(thread)
             limit = interaction.guild.filesize_limit - 100_000
-            parts = render(thread.name, entries, limit)
+            parts = render(thread.name, entries, limit, names)
             for number, data in enumerate(parts, 1):
                 await log.send(
                     f"`{thread.name}` closed by <@{interaction.user.id}> · {thread.mention}"
@@ -188,14 +192,58 @@ class TicketsCog(commands.Cog):
         finally:
             self._closing.discard(thread.id)
 
+    async def _collect(self, thread: discord.Thread) -> tuple[list[Entry], Names]:
+        messages = [m async for m in thread.history(limit=None, oldest_first=True)]
+        guild = thread.guild
+        users = {m.id: m.display_name for m in guild.members}
+        for message in messages:
+            users.setdefault(message.author.id, message.author.display_name)
+        names = Names(users, {r.id: r.name for r in guild.roles},
+                      {c.id: c.name for c in [*guild.channels, *guild.threads]})
+        by_id = {m.id: m for m in messages}
+        entries, budget = [], IMAGES_TOTAL
+        for message in messages:
+            files = []
+            for item in message.attachments:
+                is_image = (item.content_type or "") in ("image/png", "image/jpeg", "image/gif", "image/webp")
+                data_uri = None
+                if is_image and item.size <= min(IMAGE_LIMIT, budget):
+                    try:
+                        data = await item.read()
+                        data_uri = f"data:{item.content_type};base64,{base64.b64encode(data).decode()}"
+                        budget -= item.size
+                    except discord.HTTPException:
+                        logger.warning("Could not fetch attachment %s", item.id)
+                files.append(File(item.filename, item.url, is_image, data_uri))
+            entries.append(self._entry(message, by_id, tuple(files)))
+        return entries, names
+
     @staticmethod
-    def _entry(message: discord.Message) -> Entry:
-        text = [message.content or message.system_content]
-        text += [f"[embed] {e.title or ''} {e.description or ''}" for e in message.embeds]
+    def _entry(message: discord.Message, by_id: dict, files: tuple[File, ...]) -> Entry:
+        author = message.author
+        reply = None
+        if message.type == discord.MessageType.reply and message.reference:
+            original = by_id.get(message.reference.message_id)
+            reply = ((original.author.display_name, original.content or "Attachment")
+                     if original else ("Unknown", "Original message not available"))
+        system = message.is_system()
         return Entry(
-            str(message.author), message.author.id, f"{message.created_at:%Y-%m-%d %H:%M} UTC",
-            "\n".join(t for t in text if t),
-            tuple((a.filename, a.url) for a in message.attachments))
+            author=author.display_name,
+            author_id=author.id,
+            time=message.created_at,
+            text=message.system_content if system else message.content,
+            files=files,
+            avatar=author.display_avatar.with_size(64).url,
+            color=author.color.value,
+            is_bot=author.bot,
+            reply=reply,
+            embeds=tuple(Embed(e.title or "", e.description or "",
+                               tuple((f.name or "", f.value or "") for f in e.fields),
+                               e.color.value if e.color else 0) for e in message.embeds),
+            reactions=tuple((str(r.emoji), r.count) for r in message.reactions),
+            edited=message.edited_at is not None,
+            system=system,
+        )
 
     @app_commands.command(name="ticketsetup", description="Create the ticket channels and post the ticket button.")
     @app_commands.default_permissions(administrator=True)
