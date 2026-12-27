@@ -122,3 +122,14 @@ El owner recibe otro DM silencioso con el autor, canal, texto bloqueado y la
 sancion realmente aplicada. No genera menciones ni push; si el texto es largo
 va completo en un adjunto. El envio fallido queda registrado sin cambiar la
 sancion ni el contador. El texto no se copia a la base del bot.
+
+## Reportes de bugs y pedidos de features
+
+`/reportpanel` (requiere Manage Server) publica dos botones en el canal actual.
+Cada uno pide un tag, abre un formulario y crea el post en el foro
+(`BUG_FORUM_ID` / `FEATURE_FORUM_ID`). No se guarda nada en disco ni en la base:
+el cooldown vive en memoria.
+
+El bot necesita en ambos foros: View Channel, Create Posts y Send Messages in
+Posts. Para bloquear a alguien, denegarle Send Messages in Posts en el foro.
+El texto publicado por el bot no pasa por AutoMod.

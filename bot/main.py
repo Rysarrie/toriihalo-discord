@@ -25,6 +25,7 @@ EXTENSIONS = (
     "bot.cogs.canned",
     "bot.cogs.owner_ping",
     "bot.cogs.manual_output",
+    "bot.cogs.reports",
 )
 
 

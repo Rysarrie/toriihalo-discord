@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     daily_challenge_watch_min_buffer_days: int = Field(default=2, validation_alias="DAILY_CHALLENGE_WATCH_MIN_BUFFER_DAYS")
     daily_challenge_watch_mention_here: bool = Field(default=True, validation_alias="DAILY_CHALLENGE_WATCH_MENTION_HERE")
 
+    bug_forum_id: int = Field(default=1466842706830557259, validation_alias="BUG_FORUM_ID")
+    feature_forum_id: int = Field(default=1466842675214028832, validation_alias="FEATURE_FORUM_ID")
+
     economy_daily_min: int = Field(default=120, validation_alias="ECONOMY_DAILY_MIN")
     economy_daily_max: int = Field(default=260, validation_alias="ECONOMY_DAILY_MAX")
     economy_work_min: int = Field(default=30, validation_alias="ECONOMY_WORK_MIN")
